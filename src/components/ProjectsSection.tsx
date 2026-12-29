@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Cpu, ExternalLink, FolderGit2 } from 'lucide-react'
+import { ChevronDown, ChevronUp, Cpu, ExternalLink, FolderGit2, Layers } from 'lucide-react'
 import { useState } from 'react'
 import { PROJECTS, type ProjectItem } from '../data/portfolio'
 import { ProjectDiagram } from './ProjectDiagram'
@@ -44,8 +44,112 @@ function ProjectLinks({ links }: { links: ProjectItem['links'] }) {
   )
 }
 
+interface ExpandableProjectCardProps {
+  project: ProjectItem
+  isOpen: boolean
+  isLead?: boolean
+  onToggle: (id: string) => void
+}
+
+function ExpandableProjectCard({
+  project,
+  isOpen,
+  isLead = false,
+  onToggle,
+}: ExpandableProjectCardProps) {
+  const cardClass = isLead
+    ? 'project-lead-card'
+    : `project-card ${isOpen ? 'project-card-expanded' : ''}`
+
+  const bodyGridClass = isOpen
+    ? isLead
+      ? 'project-lead-grid'
+      : 'project-expanded-grid'
+    : ''
+
+  return (
+    <article className={cardClass} aria-labelledby={`proj-${project.id}`}>
+      <div className="project-meta-top">
+        <span className="project-code">{project.code}</span>
+        <span className="status-pill">{project.statusLabel}</span>
+      </div>
+
+      <div className="project-title-row">
+        <button
+          type="button"
+          className="project-card-header-btn"
+          aria-expanded={isOpen}
+          aria-controls={`diagram-${project.id}`}
+          onClick={() => onToggle(project.id)}
+        >
+          <h3 id={`proj-${project.id}`} className="project-title">
+            {project.title}
+          </h3>
+          <p className="project-subtitle" style={{ marginBottom: 0 }}>
+            {project.subtitle}
+          </p>
+        </button>
+
+        <button
+          type="button"
+          className="diagram-toggle-btn"
+          aria-expanded={isOpen}
+          aria-controls={`diagram-${project.id}`}
+          onClick={() => onToggle(project.id)}
+        >
+          <Cpu size={14} aria-hidden="true" />
+          <span>{isOpen ? 'Hide Animation' : 'Animate Architecture'}</span>
+          {isOpen ? (
+            <ChevronUp size={14} aria-hidden="true" />
+          ) : (
+            <ChevronDown size={14} aria-hidden="true" />
+          )}
+        </button>
+      </div>
+
+      <div
+        className={bodyGridClass}
+        style={isLead || !isOpen ? { marginTop: '1.1rem' } : undefined}
+      >
+        <div>
+          <div className="project-block-label">Problem</div>
+          <p className="project-problem">{project.problem}</p>
+
+          <div className="project-block-label">What I Built</div>
+          <ul className="project-bullets">
+            {project.built.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+
+          <div className="project-block-label">Tech Used</div>
+          <div className="tech-list">
+            {project.tech.map((tech) => (
+              <span key={tech} className="tech-tag">
+                {tech}
+              </span>
+            ))}
+          </div>
+
+          <ProjectLinks links={project.links} />
+        </div>
+
+        {isOpen && (
+          <div id={`diagram-${project.id}`}>
+            <ProjectDiagram spec={project.diagram} projectName={project.title} />
+          </div>
+        )}
+      </div>
+    </article>
+  )
+}
+
 export function ProjectsSection() {
-  const [featuredProject, ...otherProjects] = PROJECTS
+  const topProjects = PROJECTS.filter((p) => p.tier === 'top')
+  const moreProjects = PROJECTS.filter((p) => p.tier === 'more')
+
+  const [featuredProject, ...secondaryTopProjects] = topProjects
+  const [showAll, setShowAll] = useState(false)
   const [openProjectIds, setOpenProjectIds] = useState<Record<string, boolean>>({
     'jarvis-3': true,
   })
@@ -64,172 +168,70 @@ export function ProjectsSection() {
           <div>
             <div className="eyebrow">Engineered Systems</div>
             <h2 id="projects-heading" className="section-title">
-              Selected Projects
+              Projects
             </h2>
           </div>
           <p className="section-subtitle">
-            Click any project to explore its interactive animated architecture diagram and inspect the GitHub repository.
+            Showing top {topProjects.length} featured systems first — click any project to animate its architecture, or expand all {PROJECTS.length} projects below.
           </p>
         </div>
 
         {/* Featured First & Largest: Jarvis 3.0 */}
-        {featuredProject && (() => {
-          const isFeaturedOpen = Boolean(openProjectIds[featuredProject.id])
-          return (
-            <article className="project-lead-card" aria-labelledby={`proj-${featuredProject.id}`}>
-              <div className="project-meta-top">
-                <span className="project-code">{featuredProject.code}</span>
-                <span className="status-pill">{featuredProject.statusLabel}</span>
-              </div>
+        {featuredProject && (
+          <ExpandableProjectCard
+            project={featuredProject}
+            isOpen={Boolean(openProjectIds[featuredProject.id])}
+            isLead
+            onToggle={toggleProjectDiagram}
+          />
+        )}
 
-              <div className="project-title-row">
-                <button
-                  type="button"
-                  className="project-card-header-btn"
-                  aria-expanded={isFeaturedOpen}
-                  aria-controls={`diagram-${featuredProject.id}`}
-                  onClick={() => toggleProjectDiagram(featuredProject.id)}
-                >
-                  <h3 id={`proj-${featuredProject.id}`} className="project-title">
-                    {featuredProject.title}
-                  </h3>
-                  <p className="project-subtitle" style={{ marginBottom: 0 }}>
-                    {featuredProject.subtitle}
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  className="diagram-toggle-btn"
-                  aria-expanded={isFeaturedOpen}
-                  aria-controls={`diagram-${featuredProject.id}`}
-                  onClick={() => toggleProjectDiagram(featuredProject.id)}
-                >
-                  <Cpu size={14} aria-hidden="true" />
-                  <span>{isFeaturedOpen ? 'Hide Animation' : 'Animate Architecture'}</span>
-                  {isFeaturedOpen ? (
-                    <ChevronUp size={14} aria-hidden="true" />
-                  ) : (
-                    <ChevronDown size={14} aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-
-              <div className={isFeaturedOpen ? 'project-lead-grid' : ''} style={{ marginTop: '1.15rem' }}>
-                <div>
-                  <div className="project-block-label">Problem</div>
-                  <p className="project-problem">{featuredProject.problem}</p>
-
-                  <div className="project-block-label">What I Built</div>
-                  <ul className="project-bullets">
-                    {featuredProject.built.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-
-                  <div className="project-block-label">Tech Used</div>
-                  <div className="tech-list">
-                    {featuredProject.tech.map((tech) => (
-                      <span key={tech} className="tech-tag">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <ProjectLinks links={featuredProject.links} />
-                </div>
-
-                {isFeaturedOpen && (
-                  <div id={`diagram-${featuredProject.id}`}>
-                    <ProjectDiagram spec={featuredProject.diagram} projectName={featuredProject.title} />
-                  </div>
-                )}
-              </div>
-            </article>
-          )
-        })()}
-
-        {/* Interactive Click-to-Animate Cards: ADTCN, AegisAI, Math AI Engine */}
+        {/* Remaining Top Projects + Optional Full Archive */}
         <div className="projects-stack">
-          {otherProjects.map((project) => {
-            const isOpen = Boolean(openProjectIds[project.id])
-            return (
-              <article
+          {secondaryTopProjects.map((project) => (
+            <ExpandableProjectCard
+              key={project.id}
+              project={project}
+              isOpen={Boolean(openProjectIds[project.id])}
+              onToggle={toggleProjectDiagram}
+            />
+          ))}
+
+          {showAll &&
+            moreProjects.map((project) => (
+              <ExpandableProjectCard
                 key={project.id}
-                className={`project-card ${isOpen ? 'project-card-expanded' : ''}`}
-                aria-labelledby={`proj-${project.id}`}
-              >
-                <div className="project-meta-top">
-                  <span className="project-code">{project.code}</span>
-                  <span className="status-pill">{project.statusLabel}</span>
-                </div>
+                project={project}
+                isOpen={Boolean(openProjectIds[project.id])}
+                onToggle={toggleProjectDiagram}
+              />
+            ))}
+        </div>
 
-                <div className="project-title-row">
-                  <button
-                    type="button"
-                    className="project-card-header-btn"
-                    aria-expanded={isOpen}
-                    aria-controls={`diagram-${project.id}`}
-                    onClick={() => toggleProjectDiagram(project.id)}
-                  >
-                    <h3 id={`proj-${project.id}`} className="project-title">
-                      {project.title}
-                    </h3>
-                    <p className="project-subtitle" style={{ marginBottom: 0 }}>
-                      {project.subtitle}
-                    </p>
-                  </button>
+        {/* Show All Projects Toggle Bar */}
+        <div className="show-all-bar">
+          <div className="show-all-meta">
+            <Layers size={16} aria-hidden="true" />
+            <span>
+              {showAll
+                ? `Showing all ${PROJECTS.length} projects`
+                : `Showing top ${topProjects.length} of ${PROJECTS.length} projects (${moreProjects.length} more GitHub builds available)`}
+            </span>
+          </div>
 
-                  <button
-                    type="button"
-                    className="diagram-toggle-btn"
-                    aria-expanded={isOpen}
-                    aria-controls={`diagram-${project.id}`}
-                    onClick={() => toggleProjectDiagram(project.id)}
-                  >
-                    <Cpu size={14} aria-hidden="true" />
-                    <span>{isOpen ? 'Hide Animation' : 'Animate Architecture'}</span>
-                    {isOpen ? (
-                      <ChevronUp size={14} aria-hidden="true" />
-                    ) : (
-                      <ChevronDown size={14} aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-
-                <div className={isOpen ? 'project-expanded-grid' : ''}>
-                  <div>
-                    <div className="project-block-label">Problem</div>
-                    <p className="project-problem">{project.problem}</p>
-
-                    <div className="project-block-label">What I Built</div>
-                    <ul className="project-bullets">
-                      {project.built.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-
-                    <div className="project-block-label">Tech Used</div>
-                    <div className="tech-list">
-                      {project.tech.map((tech) => (
-                        <span key={tech} className="tech-tag">
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-
-                    <ProjectLinks links={project.links} />
-                  </div>
-
-                  {isOpen && (
-                    <div id={`diagram-${project.id}`}>
-                      <ProjectDiagram spec={project.diagram} projectName={project.title} />
-                    </div>
-                  )}
-                </div>
-              </article>
-            )
-          })}
+          <button
+            type="button"
+            className="btn btn-secondary show-all-btn"
+            aria-expanded={showAll}
+            onClick={() => setShowAll((prev) => !prev)}
+          >
+            <span>{showAll ? `Show Top ${topProjects.length} Projects` : `Show All Projects (${PROJECTS.length})`}</span>
+            {showAll ? (
+              <ChevronUp size={16} aria-hidden="true" />
+            ) : (
+              <ChevronDown size={16} aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
     </section>

@@ -1,6 +1,13 @@
 # Shivam Swastik Ray — Portfolio
 
-Blue & white glassmorphic portfolio website built with React, TypeScript, and Vite.
+Live at **[https://shivamray.dev](https://shivamray.dev)** · Built with React, TypeScript, and Vite in a dark + emerald glassmorphic aesthetic.
+
+## Features
+
+- **All 10 Projects with Interactive Architecture Diagrams**: Top 4 featured systems (**Jarvis 3.0**, **ADTCN**, **AegisAI**, **Math AI Engine**) plus a **Show All Projects (10)** toggle revealing **Paytm ScamShield**, **ChronoGraph**, **GeoReasonBench**, **Custom RAG Engine**, **University Student Management Portal**, and **EnumGenie 2027** — each with Problem, What I Built, Tech Used, Repo Links, and click-to-animate architecture diagrams.
+- **Interactive Command Terminal**: Type `projects`, `skills`, `contact`, `experience`, `help`, or `clear`.
+- **Hackathon Gallery & In-Portfolio Certificates**: Manual photo gallery (swipe/arrows) and inline lightbox viewer for all 5 tech & hackathon certificates without PDF downloads.
+- **Resume Download**: Phone-number-free PDF at [`public/Shivam_Swastik_Ray_Resume.pdf`](public/Shivam_Swastik_Ray_Resume.pdf).
 
 ## Local Development
 
@@ -9,25 +16,13 @@ npm install
 npm run dev
 ```
 
-## Production Build
+## Updating Live Site
+
+Every push to `main` on `Shivam-ray-06/portfolio` automatically redeploys **https://shivamray.dev** on Vercel:
 
 ```bash
 npm run build
-npm run preview
+git add .
+git commit -m "update portfolio"
+git push
 ```
-
-## Project Links & Certificates
-
-- GitHub repositories for **Jarvis 3.0**, **ADTCN**, and **AegisAI** are linked in [`src/data/portfolio.ts`](src/data/portfolio.ts). Missing links (such as `Math AI Engine` repo URL and live demo links) are marked `TODO`.
-- Tech & hackathon certificates are rendered as inline preview images in [`public/certificates/`](public/certificates/) so visitors can inspect them inside the portfolio without downloading PDFs.
-- Only the Resume download button downloads [`public/Shivam_Swastik_Ray_Resume.pdf`](public/Shivam_Swastik_Ray_Resume.pdf) (phone number omitted).
-
-## Deployment
-
-### Vercel
-1. Push this repository to GitHub (or import the folder via `vercel`).
-2. Framework preset: **Vite** (`npm run build`, output directory `dist`).
-
-### GitHub Pages
-`vite.config.ts` sets `base: './'` so static assets resolve cleanly on project subpaths (`https://<user>.github.io/<repo>/`).
-1. Run `npm run build` and publish `dist/` using GitHub Pages.

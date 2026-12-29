@@ -463,6 +463,41 @@ main {
   gap: 1.15rem;
 }
 
+.show-all-bar {
+  margin-top: 1.35rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-glass);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.show-all-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.show-all-meta svg {
+  color: var(--accent-bright);
+  flex-shrink: 0;
+}
+
+.show-all-btn {
+  border-color: var(--border-strong);
+  color: var(--accent-bright);
+}
+
 .project-card {
   background: var(--glass);
   backdrop-filter: blur(20px) saturate(160%);

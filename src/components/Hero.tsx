@@ -102,7 +102,7 @@ export function Hero() {
           <a href="#projects" className="quick-tile">
             <div>
               <span className="quick-tile-title">Projects</span>
-              <span className="quick-tile-sub">4 interactive systems</span>
+              <span className="quick-tile-sub">10 projects · interactive</span>
             </div>
             <span className="quick-tile-icon" aria-hidden="true">
               <Cpu size={17} />

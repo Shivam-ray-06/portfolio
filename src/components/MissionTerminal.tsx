@@ -17,7 +17,7 @@ function evaluateCommand(raw: string): string[] {
   if (cleaned === 'help') {
     return [
       'Available commands:',
-      '  projects    — list Jarvis 3.0, ADTCN, AegisAI, Math AI Engine + GitHub repos',
+      `  projects    — list all ${PROJECTS.length} projects + GitHub repos`,
       '  skills      — list technical skills grouped by domain',
       '  contact     — print email, GitHub, and LinkedIn',
       '  experience  — print internship and education summary',
